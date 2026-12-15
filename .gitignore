@@ -1,0 +1,7 @@
+.env
+credentials.json
+token.json
+clinic.json
+bookings*.csv
+*.exe
+/ai-calling-agent

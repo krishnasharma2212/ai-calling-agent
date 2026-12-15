@@ -1,0 +1,35 @@
+{
+  "name": "Sharma Dental Clinic",
+  "assistant_name": "Anika",
+  "language": "Hinglish (Hindi mixed with simple English, like people talk on the phone in India)",
+  "timezone": "Asia/Kolkata",
+  "address": "Shop 12, Main Market, Sector 5 (example address)",
+  "hours": {
+    "mon": "10:00-14:00, 17:00-20:00",
+    "tue": "10:00-14:00, 17:00-20:00",
+    "wed": "10:00-14:00, 17:00-20:00",
+    "thu": "10:00-14:00, 17:00-20:00",
+    "fri": "10:00-14:00, 17:00-20:00",
+    "sat": "10:00-14:00",
+    "sun": "closed"
+  },
+  "appointment_minutes": 30,
+  "doctors": [
+    { "name": "Dr. A. Sharma", "specialty": "Dentist (BDS, MDS)", "days": "Monday to Saturday" }
+  ],
+  "services": [
+    { "name": "Consultation", "price": "₹300" },
+    { "name": "Teeth cleaning", "price": "₹800 to ₹1,200" },
+    { "name": "Filling", "price": "from ₹1,000" },
+    { "name": "Root canal", "price": "from ₹4,000, the doctor confirms after the check-up" }
+  ],
+  "faqs": [
+    { "q": "Parking hai?", "a": "Haan, market ki parking mein, clinic ke bilkul saamne." },
+    { "q": "Payment kaise kar sakte hain?", "a": "Cash, UPI aur card, teeno chalte hain." },
+    { "q": "Walk-in chalega?", "a": "Chalega, par appointment wale patients pehle dekhe jaate hain, isliye appointment le lena better hai." }
+  ],
+  "human_number": "",
+  "extra_rules": [
+    "Sharma Dental Clinic is an example. Replace everything in this file with the real clinic's details."
+  ]
+}
