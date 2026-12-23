@@ -1,48 +1,94 @@
-# AI Calling Agent
+<a href="https://www.krishnasharma.online/call"><img src=".github/assets/banner.jpg" alt="A clinic reception desk at 2 AM, lit by one lamp, with the phone off the hook. The clinic is closed. The phone still gets answered." width="100%"></a>
 
-An AI that answers a clinic's phone, in Hindi and Hinglish.
+<h1 align="center">AI Calling Agent</h1>
 
-It picks up, says it's an AI assistant, answers questions (timings, fees, address), checks the calendar, books an
-appointment, and stops talking the moment the caller interrupts. It can also send an SMS confirmation and hand the
-call to a human. Works at 2 AM too.
+<p align="center">
+An AI receptionist that picks up a clinic's phone in Hindi and Hinglish, checks the calendar, books the appointment,<br>and stops talking the moment the caller interrupts.
+</p>
 
-```
-Caller ── phone ──▶ Telnyx ──audio──▶ this Go server ──audio──▶ Gemini 4 Live
-                                         │
-                                         ├─ clinic.json      (name, hours, doctors, fees, FAQs)
-                                         ├─ Google Calendar  (optional) + bookings.csv
-                                         └─ SMS confirmation (optional)
-```
+<p align="center">
+  <img alt="Go 1.25+" src="https://img.shields.io/badge/Go-1.25+-1f2a22?style=flat-square&logo=go&logoColor=e2ba72">
+  <img alt="Gemini 4 Live" src="https://img.shields.io/badge/voice-Gemini_4_Live-1f2a22?style=flat-square&logo=googlegemini&logoColor=e2ba72">
+  <img alt="Telnyx" src="https://img.shields.io/badge/phone-Telnyx-1f2a22?style=flat-square">
+  <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-1f2a22?style=flat-square"></a>
+</p>
 
-- **One small Go program**, no framework, no database. Runs on a laptop or a small cloud server.
-- **Any business, no code changes**: put the clinic, salon or shop in `clinic.json`.
-- **Barge-in**: when the caller talks over the agent, its audio is cut at once.
-- **Safe defaults**: first line says it's an AI; no medical advice; emergencies go to 112; a cap on parallel calls and
-  call length so a bug can't run up a bill.
-
-Made by [@creativebykrishna](https://www.instagram.com/creativebykrishna/). Step-by-step guide, costs and a pitch script
-for selling it to clinics: **https://www.krishnasharma.online/call**
+<p align="center">
+  <a href="#try-it-in-5-minutes-no-phone-needed"><b>Try it by typing</b></a> ·
+  <a href="#put-it-on-a-real-phone-number">Connect a number</a> ·
+  <a href="#what-it-costs">Costs</a> ·
+  <a href="https://www.krishnasharma.online/call">Step-by-step guide</a>
+</p>
 
 ---
 
-## 1. Try it in 5 minutes (no phone needed)
+## What a call sounds like
 
-You need [Go 1.25+](https://go.dev/dl/) and a free Gemini API key from https://aistudio.google.com/apikey.
+> **Anika** &nbsp; Namaste, Sharma Dental Clinic mein aapka swagat hai. Main Anika hoon, clinic ki AI assistant. Bataiye, main aapki kya madad kar sakti hoon?
+>
+> **Caller** &nbsp; Kal shaam 5 baje appointment mil jayega?
+>
+> &nbsp;&nbsp;&nbsp;&nbsp;`check_slot` → free
+>
+> **Anika** &nbsp; Haan ji, kal shaam 5 baje free hai. Aapka naam bata dijiye?
+>
+> **Caller** &nbsp; Rohit. Aur fees kit...
+>
+> **Anika** &nbsp; *(stops at once, listens)*
+
+<sub>Example call. The first line is word for word what the code says; the clinic and the caller are made up.</sub>
+
+## Why it holds up on a real line
+
+| What it does | How |
+|---|---|
+| **You can interrupt it** | When the caller talks over the agent, its audio is cut immediately. |
+| **It can't invent a price** | The agent only knows what is in `clinic.json`. For anything else it offers to take a message. |
+| **It checks before it promises** | `check_slot` runs before any time is offered, and bookings outside opening hours are refused. |
+| **It says it's an AI** | In the first sentence, every call. |
+| **It can't run up a bill** | Caps on parallel calls and on minutes per call. |
+| **It's small** | One Go program. No framework, no database. Runs on a laptop or a small server. |
+
+```mermaid
+flowchart LR
+    C(["Caller"]) <-->|phone| T["Telnyx"]
+    T <-->|"live audio"| S["This Go server"]
+    S <-->|"live audio"| G["Gemini 4 Live"]
+    S --- J["clinic.json<br/>hours, doctors, fees, FAQs"]
+    S --> B["bookings.csv<br/>or Google Calendar"]
+    S -.->|optional| M["SMS confirmation"]
+    S -.->|optional| H["Transfer to a human"]
+```
+
+## Try it in 5 minutes, no phone needed
+
+You need [Go 1.25+](https://go.dev/dl/) and a free Gemini API key from <https://aistudio.google.com/apikey>.
 
 ```bash
 git clone https://github.com/krishnasharma2212/ai-calling-agent
 cd ai-calling-agent
-cp .env.example .env               # then put your key in GEMINI_API_KEY
+cp .env.example .env               # put your key in GEMINI_API_KEY
 cp clinic.example.json clinic.json
 go run . -demo
 ```
 
 You play the caller. Type *"kal shaam 5 baje appointment mil jayega?"* and watch it check the slot and book.
-The demo shows the agent's spoken reply as text; demo bookings go to `bookings.demo.csv`.
+The agent's spoken reply is shown as text, and demo bookings go to `bookings.demo.csv`.
 
-`go run . -check` prints the exact instructions the agent gets from your `clinic.json`, and what's set up.
+`go run . -check` prints the exact instructions the agent gets from your `clinic.json`, plus what is still missing:
 
-## 2. Set up your clinic
+```text
+=== Settings ===
+Model:           gemini-4-live (voice Kore)
+Bookings go to:  bookings.csv (Google Calendar not connected)
+Confirmation SMS: off
+Transfer to staff: off
+Webhook check:   off
+Missing:         TELNYX_API_KEY
+Missing:         PUBLIC_HOST
+```
+
+## Make it your clinic
 
 Edit `clinic.json`:
 
@@ -56,7 +102,7 @@ Edit `clinic.json`:
 | `human_number` | `"+919800000000"` | Optional. If set, "doctor se baat karni hai" transfers the call |
 | `extra_rules` | `["Home visits nahi hote."]` | Extra instructions, one per line |
 
-## 3. Connect a phone number (Telnyx)
+## Put it on a real phone number
 
 1. Make a [Telnyx](https://telnyx.com) account, add balance, and buy a number.
 2. In the Telnyx Portal, create a **Voice API (Call Control) application**. Webhook URL:
@@ -77,7 +123,10 @@ streaming over WebSocket**; only `telnyx.go` and the stream messages in `session
 **SMS confirmation** (optional): attach a messaging profile to your Telnyx number and set `SMS_FROM`.
 SMS to Indian numbers is subject to DLT registration rules; test it before you promise it to a client.
 
-## 4. Google Calendar (optional)
+<details>
+<summary><b>Optional: put bookings on Google Calendar</b></summary>
+
+<br>
 
 Without it, bookings are checked against and saved to `bookings.csv`. With it, they go on the clinic's calendar and the
 agent also respects anything else already on that calendar.
@@ -87,7 +136,9 @@ agent also respects anything else already on that calendar.
 3. **Credentials** → Create → OAuth client ID → **Desktop app** → download the JSON as `credentials.json` in this folder.
 4. `go run . -google-auth` → sign in with the clinic's Google account → Allow. This saves `token.json`.
 
-## 5. What it costs
+</details>
+
+## What it costs
 
 You pay two bills, both per minute:
 
@@ -101,7 +152,7 @@ A 3-minute call where the agent talks for about half of it: 3 × $0.005 + 1.5 ×
 the phone minutes. **Plan on roughly ₹1–2 per minute in total, and check your provider's current prices.** Put call minutes in
 the client's monthly bill. `MAX_CALLS` and `MAX_CALL_MINUTES` cap the damage if something goes wrong.
 
-## 6. Rules (read before you sell this)
+## Rules to read before you sell this
 
 - **The agent says it's an AI in its first sentence.** It's in `prompt.go` (`FirstLine`). Keep it.
 - **Answering calls only.** This code never dials out. Don't use AI for cold calls to people who didn't ask; India
@@ -112,7 +163,7 @@ the client's monthly bill. `MAX_CALLS` and `MAX_CALL_MINUTES` cap the damage if 
   numbers. Keep them private; don't commit them (`.gitignore` already excludes them).
 - **No guarantees.** It's software that can mishear. Have the clinic check the first week of bookings.
 
-## Files
+## Inside the code
 
 | File | What it does |
 |---|---|
@@ -126,8 +177,14 @@ the client's monthly bill. `MAX_CALLS` and `MAX_CALL_MINUTES` cap the damage if 
 | `audio.go` | μ-law 8 kHz ⇄ PCM 16/24 kHz |
 | `docs/PITCH.md` | How to pitch it to a clinic (Hinglish) |
 
-Tests: `go test ./...` (includes a full simulated call: webhook → audio → tool calls → barge-in → hang-up).
+```bash
+go test ./...
+```
+
+The tests include a full simulated call: webhook, audio, tool calls, barge-in, hang-up.
 
 ## License
 
-MIT. Use it, sell it, change it. A credit is appreciated, not required.
+[MIT](LICENSE). Use it, sell it, change it. A credit is appreciated, not required.
+
+<sub>Made by <a href="https://www.krishnasharma.online">Krishna Sharma</a> (<a href="https://www.instagram.com/creativebykrishna/">@creativebykrishna</a>). Banner photo generated with Google Flow (Nano Banana 3). The text on it is set in HTML.</sub>
